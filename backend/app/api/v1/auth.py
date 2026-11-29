@@ -1,8 +1,10 @@
 from fastapi import APIRouter, status
 
-from app.api.deps import CurrentUser, SessionDep
+from app.api.deps import CurrentPatient, CurrentUser, SessionDep
 from app.schemas.auth import (
+    ChangePasswordIn,
     MeOut,
+    PatientProfileIn,
     RefreshIn,
     RegisterIn,
     RegistrationRequiredOut,
@@ -49,3 +51,13 @@ async def refresh(data: RefreshIn, session: SessionDep) -> TokenPairOut:
 @router.get("/me", response_model=MeOut)
 async def me(current: CurrentUser, session: SessionDep) -> MeOut:
     return await auth.me(session, current.role, current.user)
+
+
+@router.post("/me/password", status_code=status.HTTP_204_NO_CONTENT)
+async def change_password(data: ChangePasswordIn, current: CurrentUser, session: SessionDep) -> None:
+    await auth.change_password(session, current.role, current.user, data)
+
+
+@router.patch("/patient/profile", response_model=MeOut)
+async def update_patient_profile(data: PatientProfileIn, patient: CurrentPatient, session: SessionDep) -> MeOut:
+    return await auth.update_patient_profile(session, patient, data)

@@ -8,7 +8,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.contacts import normalize_contact
-from app.core.errors import ConflictError, TooManyRequestsError, UnauthorizedError
+from app.core.errors import (
+    BadRequestError,
+    ConflictError,
+    ForbiddenError,
+    TooManyRequestsError,
+    UnauthorizedError,
+)
 from app.core.security import (
     InvalidTokenError,
     Role,
@@ -23,7 +29,9 @@ from app.core.security import (
 )
 from app.models import Administrator, Doctor, LoginCode, Patient
 from app.schemas.auth import (
+    ChangePasswordIn,
     MeOut,
+    PatientProfileIn,
     RegisterIn,
     RegistrationRequiredOut,
     StaffLoginIn,
@@ -211,3 +219,22 @@ async def me(session: AsyncSession, role: Role, user: User) -> MeOut:
         await session.refresh(user, ["specialty"])
         data.specialty = user.specialty.name
     return data
+
+
+async def change_password(session: AsyncSession, role: Role, user: User, data: ChangePasswordIn) -> None:
+    if role == "patient":
+        raise ForbiddenError("no_password", "Пациенты входят по коду, пароля у них нет")
+    # 400, а не 401: иначе фронтенд решит, что сессия кончилась, и выкинет на экран входа.
+    if not verify_password(data.old_password, user.password_hash):
+        raise BadRequestError("wrong_password", "Текущий пароль указан неверно")
+    if data.new_password == data.old_password:
+        raise BadRequestError("same_password", "Новый пароль совпадает с текущим")
+    user.password_hash = hash_password(data.new_password)
+    await session.commit()
+
+
+async def update_patient_profile(session: AsyncSession, patient: Patient, data: PatientProfileIn) -> MeOut:
+    for field, value in data.model_dump(exclude_unset=True).items():
+        setattr(patient, field, value)
+    await session.commit()
+    return await me(session, "patient", patient)
