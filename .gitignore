@@ -31,3 +31,7 @@ yarn-error.log*
 *.swp
 .DS_Store
 Thumbs.db
+
+# --- Postman: локальная копия коллекций, создаётся при подключении папки ---
+.postman/
+postman/
