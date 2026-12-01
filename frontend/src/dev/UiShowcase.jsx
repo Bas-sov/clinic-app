@@ -15,6 +15,7 @@ import Spinner from '@/components/Spinner';
 import Tabs from '@/components/Tabs';
 import TextField from '@/components/TextField';
 import { useToast } from '@/components/toast-context';
+import AuthCheck from '@/dev/AuthCheck';
 import styles from '@/dev/UiShowcase.module.css';
 
 // Витрина компонентов. Доступна только в режиме разработки по адресу /ui.
@@ -23,7 +24,7 @@ const MENU = [
   { to: '/ui', label: 'Главная', icon: House, end: true },
   { to: '/ui/forms', label: 'Формы', icon: CalendarDays },
   { to: '/ui/states', label: 'Состояния', icon: ScrollText },
-  { to: '/ui/profile', label: 'Профиль', icon: UserRound },
+  { to: '/ui/auth', label: 'Вход', icon: UserRound },
 ];
 
 function Section({ title, children }) {
@@ -170,7 +171,7 @@ export default function UiShowcase() {
         <Route index element={<CardsPage />} />
         <Route path="forms" element={<FormsPage />} />
         <Route path="states" element={<StatesPage />} />
-        <Route path="profile" element={<EmptyState title="Профиль" />} />
+        <Route path="auth" element={<AuthCheck />} />
       </Routes>
     </AppShell>
   );
