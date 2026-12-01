@@ -1,5 +1,8 @@
-import { useEffect, useState } from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { Link, Route, Routes } from 'react-router-dom';
+
+// Витрина компонентов подключается только в режиме разработки и не попадает в сборку.
+const UiShowcase = import.meta.env.DEV ? lazy(() => import('@/dev/UiShowcase')) : null;
 
 // Временная страница: проверяет, что фронтенд видит бэкенд. Заменим на выбор роли.
 function SkeletonCheck() {
@@ -13,7 +16,7 @@ function SkeletonCheck() {
   }, []);
 
   return (
-    <main style={{ fontFamily: 'sans-serif', padding: 24 }}>
+    <main style={{ padding: 24 }}>
       <h1>Эконом Клиника — каркас фронтенда</h1>
       {state.status === 'loading' && <p>Проверяем связь с сервером…</p>}
       {state.status === 'ok' && (
@@ -22,6 +25,11 @@ function SkeletonCheck() {
         </p>
       )}
       {state.status === 'error' && <p>❌ Нет связи с бэкендом: {state.message}</p>}
+      {import.meta.env.DEV && (
+        <p>
+          <Link to="/ui">Витрина компонентов →</Link>
+        </p>
+      )}
     </main>
   );
 }
@@ -29,6 +37,16 @@ function SkeletonCheck() {
 export default function App() {
   return (
     <Routes>
+      {UiShowcase && (
+        <Route
+          path="/ui/*"
+          element={
+            <Suspense fallback={null}>
+              <UiShowcase />
+            </Suspense>
+          }
+        />
+      )}
       <Route path="*" element={<SkeletonCheck />} />
     </Routes>
   );

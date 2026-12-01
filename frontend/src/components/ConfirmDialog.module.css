@@ -1,0 +1,44 @@
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(420px, calc(100% - 32px));
+  padding: var(--space-6);
+  border: 0;
+  border-radius: var(--radius-card);
+  color: var(--color-text);
+  box-shadow: var(--shadow-panel);
+}
+
+.dialog:not([open]) {
+  display: none;
+}
+
+.dialog::backdrop {
+  background: var(--color-overlay);
+}
+
+.title {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+}
+
+.text {
+  color: var(--color-muted);
+  font-size: var(--text-base);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.dangerButton {
+  background: var(--color-danger);
+}
+
+.dangerButton:hover:not(:disabled) {
+  background: #974541;
+}

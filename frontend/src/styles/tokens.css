@@ -1,0 +1,63 @@
+/*
+  Дизайн-токены из макета Figma. В компонентах цвета и размеры берутся только отсюда.
+  Граница «телефон / компьютер»: @media (min-width: 1024px) — CSS-переменные в media не работают,
+  поэтому значение 1024px пишем напрямую, но только его.
+*/
+:root {
+  /* Цвета */
+  --color-primary-dark: #025b43;
+  --color-primary: #13796f;
+  --color-primary-soft: #e9f3ef;
+  --color-text: #213c3a;
+  --color-muted: #71817e;
+  --color-border: #dae4df;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f2f5f1;
+  --color-input-bg: #fbfcfa;
+  --color-header-sub: #c7ded6;
+  --color-danger: #ad514d;
+  --color-danger-soft: #f7eae9;
+  --color-overlay: rgb(19 37 33 / 45%);
+
+  /* Шрифт */
+  --font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-md: 13px;
+  --text-base: 14px;
+  --text-lg: 17px;
+  --text-xl: 18px;
+  --text-2xl: 24px;
+  --text-page: 26px;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* Скругления */
+  --radius-sm: 7px;
+  --radius-md: 9px;
+  --radius-nav: 8px;
+  --radius-button-main: 15px;
+  --radius-card: 16px;
+  --radius-panel: 18px;
+  --radius-pill: 100px;
+
+  /* Размеры и отступы */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --control-height: 46px;
+  --control-height-main: 48px;
+  --header-height-mobile: 136px;
+  --header-height-desktop: 64px;
+  --sidebar-width: 200px;
+  --bottom-nav-height: 64px;
+  --content-max-width: 1200px;
+
+  --shadow-panel: 0 12px 32px rgb(36 72 61 / 7%);
+}
