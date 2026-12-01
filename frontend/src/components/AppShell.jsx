@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, LogOut } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 
 import styles from '@/components/AppShell.module.css';
@@ -20,6 +20,7 @@ function initialsOf(name = '') {
  * Компьютер (от 1024px): белая шапка с логотипом и пользователем, боковое меню, заголовок страницы.
  *
  * menu: [{ to, label, icon, end }] — пункты меню роли (передаёт Layout роли).
+ * onLogout — кнопка «Выйти» в шапке компьютера; на телефоне выход — на странице профиля роли.
  */
 export default function AppShell({
   roleLabel,
@@ -30,6 +31,7 @@ export default function AppShell({
   subtitle,
   onBack,
   headerAction,
+  onLogout,
   children,
 }) {
   const navLinkClass =
@@ -69,6 +71,12 @@ export default function AppShell({
             <span className={styles.avatar} aria-hidden="true">
               {initialsOf(userName)}
             </span>
+          )}
+          {onLogout && (
+            <button type="button" className={styles.logout} onClick={onLogout}>
+              <LogOut size={16} aria-hidden="true" />
+              Выйти
+            </button>
           )}
         </div>
       </header>

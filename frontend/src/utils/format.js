@@ -1,0 +1,73 @@
+// Форматирование для экранов. Даты с сервера: 'YYYY-MM-DD', время: 'HH:MM:SS', цены: '1500.00'.
+
+const MONTHS_GENITIVE = [
+  'января',
+  'февраля',
+  'марта',
+  'апреля',
+  'мая',
+  'июня',
+  'июля',
+  'августа',
+  'сентября',
+  'октября',
+  'ноября',
+  'декабря',
+];
+const WEEKDAYS = [
+  'воскресенье',
+  'понедельник',
+  'вторник',
+  'среда',
+  'четверг',
+  'пятница',
+  'суббота',
+];
+
+function parseDate(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+/** '2026-11-12' → '12 ноября 2026'. */
+export function formatDate(iso, { withYear = true } = {}) {
+  const date = parseDate(iso);
+  const base = `${date.getDate()} ${MONTHS_GENITIVE[date.getMonth()]}`;
+  return withYear ? `${base} ${date.getFullYear()}` : base;
+}
+
+/** '2026-11-12' → 'четверг'. */
+export function formatWeekday(iso) {
+  return WEEKDAYS[parseDate(iso).getDay()];
+}
+
+/** '08:30:00' → '08:30'. */
+export function formatTime(time) {
+  return time.slice(0, 5);
+}
+
+/** '1500.00' → '1 500 ₽'. */
+export function formatPrice(value) {
+  return `${Number(value).toLocaleString('ru-RU', { maximumFractionDigits: 2 })} ₽`;
+}
+
+/** Сегодняшняя дата по часам устройства в формате 'YYYY-MM-DD'. */
+export function todayISO() {
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+/** Фамилия Имя Отчество одной строкой. */
+export function fullName(person) {
+  return [person.last_name, person.first_name, person.middle_name].filter(Boolean).join(' ');
+}
+
+/** Подписи и цвета статусов записи для <Badge tone=...>. */
+export const APPOINTMENT_STATUS = {
+  planned: { label: 'Запланирована', tone: 'success' },
+  in_progress: { label: 'Приём идёт', tone: 'success' },
+  completed: { label: 'Завершена', tone: 'neutral' },
+  no_show: { label: 'Не пришёл', tone: 'danger' },
+  canceled: { label: 'Отменена', tone: 'danger' },
+};
