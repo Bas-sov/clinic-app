@@ -31,8 +31,10 @@ export default function AuthProvider({ children }) {
     let cancelled = false;
     api('/me')
       .then((user) => !cancelled && setState({ status: 'authed', user }))
-      .catch(() => {
-        clearTokens();
+      .catch((error) => {
+        // Сохранённый вход стираем, только если его отверг сервер. Без сети (например, PWA
+        // открыли в метро) токены оставляем — при следующем запуске вход восстановится.
+        if (error.status === 401 || error.status === 403) clearTokens();
         if (!cancelled) setState({ status: 'guest', user: null });
       });
     return () => {
@@ -56,7 +58,13 @@ export default function AuthProvider({ children }) {
   const finishLogin = useCallback(
     async (tokens, remember) => {
       setTokens(tokens, remember);
-      return loadMe();
+      try {
+        return await loadMe();
+      } catch (error) {
+        // Форма покажет ошибку — значит, и вход не должен остаться сохранённым.
+        clearTokens();
+        throw error;
+      }
     },
     [loadMe],
   );

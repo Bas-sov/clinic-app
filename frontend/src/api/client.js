@@ -87,10 +87,20 @@ function refreshTokens() {
         auth: false,
       });
       if (!response.ok) return false;
-      setTokens(await response.json(), isRemembered());
+      const tokens = await response.json();
+      const current = getTokens();
+      // Пока шёл запрос, пользователь вышел — новые токены не сохраняем.
+      if (!current) return false;
+      // Другая вкладка уже продлила вход — просто повторим запрос с её токеном.
+      if (current.refresh !== refresh) return true;
+      setTokens(tokens, isRemembered());
       return true;
     })()
-      .catch(() => false)
+      .catch((error) => {
+        // Нет сети — это не повод выходить: пробрасываем ошибку связи, токены не трогаем.
+        if (error instanceof ApiError && error.code === 'network_error') throw error;
+        return false;
+      })
       .finally(() => {
         refreshing = null;
       });
