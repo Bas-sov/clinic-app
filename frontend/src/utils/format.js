@@ -58,6 +58,12 @@ export function todayISO() {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
+/** '+79161284053' → '+7 916 128-40-53'. Другие номера возвращает как есть. */
+export function formatPhone(phone) {
+  const match = /^\+7(\d{3})(\d{3})(\d{2})(\d{2})$/.exec(phone ?? '');
+  return match ? `+7 ${match[1]} ${match[2]}-${match[3]}-${match[4]}` : phone;
+}
+
 /** Фамилия Имя Отчество одной строкой. */
 export function fullName(person) {
   return [person.last_name, person.first_name, person.middle_name].filter(Boolean).join(' ');

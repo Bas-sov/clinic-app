@@ -1,0 +1,67 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.muted {
+  color: var(--color-muted);
+  font-size: var(--text-md);
+}
+
+.contact {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.link {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.link:disabled {
+  color: var(--color-muted);
+  font-weight: var(--weight-regular);
+  cursor: default;
+}
+
+.label {
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+}
+
+.error {
+  padding: 10px var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  font-size: var(--text-md);
+}
+
+.devHint {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  font-style: italic;
+}
+
+.codeBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-alt);
+}

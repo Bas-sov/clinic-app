@@ -5,7 +5,7 @@ import Button from '@/components/Button';
 import Card from '@/components/Card';
 import PatientLayout from '@/pages/patient/Layout';
 import styles from '@/pages/patient/ProfilePage.module.css';
-import { formatDate, fullName } from '@/utils/format';
+import { formatDate, formatPhone, fullName } from '@/utils/format';
 
 /** Профиль пациента. Здесь же кнопка «Выйти» — на телефоне другой нет. */
 export default function ProfilePage() {
@@ -18,7 +18,7 @@ export default function ProfilePage() {
         <p>{user.birth_date ? formatDate(user.birth_date) : '—'}</p>
         <Card.Divider />
         <p className={styles.label}>Телефон</p>
-        <p>{user.phone ?? '—'}</p>
+        <p>{user.phone ? formatPhone(user.phone) : '—'}</p>
         <Card.Divider />
         <p className={styles.label}>Email</p>
         <p>{user.email ?? '—'}</p>

@@ -4,6 +4,7 @@ import { Route, Routes } from 'react-router-dom';
 import RequireRole from '@/auth/RequireRole';
 import GuestOnly from '@/pages/auth/GuestOnly';
 import NotFoundPage from '@/pages/auth/NotFoundPage';
+import PatientLoginPage from '@/pages/auth/PatientLoginPage';
 import RoleSelectPage from '@/pages/auth/RoleSelectPage';
 import StaffLoginPage from '@/pages/auth/StaffLoginPage';
 import PatientRoutes from '@/pages/patient/routes';
@@ -30,6 +31,14 @@ export default function App() {
         element={
           <GuestOnly>
             <RoleSelectPage />
+          </GuestOnly>
+        }
+      />
+      <Route
+        path="/login/patient"
+        element={
+          <GuestOnly>
+            <PatientLoginPage />
           </GuestOnly>
         }
       />
