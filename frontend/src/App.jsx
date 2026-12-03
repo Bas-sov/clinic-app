@@ -2,11 +2,13 @@ import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 
 import RequireRole from '@/auth/RequireRole';
+import AdminRoutes from '@/pages/admin/routes';
 import GuestOnly from '@/pages/auth/GuestOnly';
 import NotFoundPage from '@/pages/auth/NotFoundPage';
 import PatientLoginPage from '@/pages/auth/PatientLoginPage';
 import RoleSelectPage from '@/pages/auth/RoleSelectPage';
 import StaffLoginPage from '@/pages/auth/StaffLoginPage';
+import DoctorRoutes from '@/pages/doctor/routes';
 import PatientRoutes from '@/pages/patient/routes';
 
 // Витрина компонентов подключается только в режиме разработки и не попадает в сборку.
@@ -59,6 +61,22 @@ export default function App() {
         element={
           <RequireRole role="patient">
             <PatientRoutes />
+          </RequireRole>
+        }
+      />
+      <Route
+        path="/doctor/*"
+        element={
+          <RequireRole role="doctor">
+            <DoctorRoutes />
+          </RequireRole>
+        }
+      />
+      <Route
+        path="/admin/*"
+        element={
+          <RequireRole role="admin">
+            <AdminRoutes />
           </RequireRole>
         }
       />
