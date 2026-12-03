@@ -7,22 +7,32 @@ import { useAuth } from '@/auth/auth-context';
 import Button from '@/components/Button';
 import Card from '@/components/Card';
 import ErrorMessage from '@/components/ErrorMessage';
+import Notice from '@/components/Notice';
 import Spinner from '@/components/Spinner';
 import { useToast } from '@/components/toast-context';
-import { bookAppointment, getClinic, getDoctor, getDoctorSlots } from '@/pages/patient/api';
+import {
+  bookAppointment,
+  getClinic,
+  getDoctor,
+  getDoctorSlots,
+  getServiceSlots,
+  listServices,
+} from '@/pages/patient/api';
 import styles from '@/pages/patient/book/Book.module.css';
 import BookingSteps from '@/pages/patient/book/BookingSteps';
 import DoctorCard from '@/pages/patient/book/DoctorCard';
 import PatientLayout from '@/pages/patient/Layout';
+import ServiceCard from '@/pages/patient/services/ServiceCard';
 import { useGoBack } from '@/pages/patient/useGoBack';
 import { formatDate, formatPhone, formatPrice, formatTime, fullName } from '@/utils/format';
 
 // Время уже недоступно — вернуть к выбору времени со свежим списком.
 const SLOT_GONE = new Set(['slot_unavailable', 'slot_in_past', 'slot_not_found']);
+const none = () => Promise.resolve(null);
 
 /**
- * Шаг 3 записи (?doctor=&date=&slot=). Слот берём из свежего списка свободных:
- * если его уже заняли, пациент узнает об этом до нажатия «Подтвердить».
+ * Последний шаг записи — к врачу (?doctor=&date=&slot=) или на услугу без врача (?service=&date=&slot=).
+ * Слот берём из свежего списка свободных: если его уже заняли, пациент узнает об этом до «Подтвердить».
  */
 export default function BookConfirmPage() {
   const navigate = useNavigate();
@@ -30,23 +40,39 @@ export default function BookConfirmPage() {
   const { user } = useAuth();
   const [params] = useSearchParams();
   const doctorId = params.get('doctor');
+  const serviceId = params.get('service');
   const date = params.get('date');
   const slotId = Number(params.get('slot'));
-  const timePage = `/patient/book/time?doctor=${doctorId}&date=${date}`;
+  const isService = Boolean(serviceId);
+  const timePage = isService
+    ? `/patient/services/time?service=${serviceId}&date=${date}`
+    : `/patient/book/time?doctor=${doctorId}&date=${date}`;
   const goBack = useGoBack(timePage);
 
-  const doctor = useApiData(() => getDoctor(doctorId), [doctorId]);
-  const slots = useApiData(() => getDoctorSlots(doctorId, date, date), [doctorId, date]);
+  const doctor = useApiData(isService ? none : () => getDoctor(doctorId), [doctorId, isService]);
+  // Отдельного запроса «услуга по номеру» у пациента нет — берём из общего списка.
+  const services = useApiData(isService ? () => listServices() : none, [isService]);
+  const slots = useApiData(
+    () =>
+      isService ? getServiceSlots(serviceId, date, date) : getDoctorSlots(doctorId, date, date),
+    [doctorId, serviceId, date],
+  );
   const { data: clinic } = useApiData(getClinic, []);
   const [saving, setSaving] = useState(false);
 
+  const service = services.data?.find((s) => String(s.id) === serviceId);
+  const owner = isService ? service : doctor.data;
+  const price = isService ? service?.price : doctor.data?.consultation_price;
   const slot = slots.data?.find((s) => s.id === slotId);
   if (slots.data && !slot) return <Navigate to={timePage} replace state={{ slotTaken: true }} />;
 
   async function confirm() {
     setSaving(true);
     try {
-      const appointment = await bookAppointment(slot.id, doctor.data.consultation_service_id);
+      const appointment = await bookAppointment(
+        slot.id,
+        isService ? service.id : doctor.data.consultation_service_id,
+      );
       toast('Вы записаны');
       // replace: «Назад» из деталей не должен вести на уже выполненное подтверждение.
       navigate(`/patient/medcard/appointments/${appointment.id}`, { replace: true });
@@ -60,28 +86,38 @@ export default function BookConfirmPage() {
     }
   }
 
-  const error = doctor.error ?? slots.error;
+  const loading = doctor.loading || services.loading || slots.loading;
+  const error = doctor.error ?? services.error ?? slots.error;
   const contact = user.phone ? formatPhone(user.phone) : user.email;
 
   return (
     <PatientLayout title="Подтвердите запись" subtitle="Проверьте данные приёма" onBack={goBack}>
       <div className={styles.column}>
         <BookingSteps step={3} title="Подтверждение" />
-        {(doctor.loading || slots.loading) && <Spinner />}
+        {loading && <Spinner />}
         {error && (
           <ErrorMessage
             onRetry={() => {
               doctor.reload();
+              services.reload();
               slots.reload();
             }}
           >
             {error.message}
           </ErrorMessage>
         )}
+        {isService && services.data && !service && (
+          <ErrorMessage title="Услуга не найдена">
+            <Link to="/patient/services">Выбрать другую услугу</Link>
+          </ErrorMessage>
+        )}
 
-        {doctor.data && slot && (
+        {owner && slot && (
           <>
-            <DoctorCard doctor={doctor.data} />
+            {isService ? <ServiceCard service={service} /> : <DoctorCard doctor={doctor.data} />}
+            {isService && service.preparation && (
+              <Notice title="Как подготовиться">{service.preparation}</Notice>
+            )}
             <Card>
               <div>
                 <p className={styles.label}>Дата и время</p>
@@ -93,7 +129,8 @@ export default function BookConfirmPage() {
               <div>
                 <p className={styles.label}>Где</p>
                 <p>
-                  {clinic?.name ?? 'Эконом Клиника'} · кабинет {slot.cabinet}
+                  {clinic?.name ?? 'Эконом Клиника'} · {isService ? 'процедурный ' : ''}кабинет{' '}
+                  {slot.cabinet}
                 </p>
                 {clinic && <p className={styles.muted}>{clinic.address}</p>}
               </div>
@@ -106,10 +143,10 @@ export default function BookConfirmPage() {
               <Card.Divider />
               <div className={styles.row}>
                 <div>
-                  <p className={styles.label}>Стоимость приёма</p>
-                  <p className={styles.muted}>Оплата в клинике после приёма</p>
+                  <p className={styles.label}>Стоимость</p>
+                  <p className={styles.muted}>Оплата в клинике после визита</p>
                 </div>
-                <p className={styles.total}>{formatPrice(doctor.data.consultation_price)}</p>
+                <p className={styles.total}>{formatPrice(price)}</p>
               </div>
             </Card>
 

@@ -9,7 +9,10 @@ import BookTimePage from '@/pages/patient/book/BookTimePage';
 import HomePage from '@/pages/patient/HomePage';
 import PatientLayout from '@/pages/patient/Layout';
 import MedcardPage from '@/pages/patient/MedcardPage';
+import PricesPage from '@/pages/patient/PricesPage';
 import ProfilePage from '@/pages/patient/ProfilePage';
+import ServicesPage from '@/pages/patient/services/ServicesPage';
+import ServiceTimePage from '@/pages/patient/services/ServiceTimePage';
 
 // Временная страница для разделов, которые ещё не сделаны.
 function Soon({ title }) {
@@ -28,8 +31,9 @@ export default function PatientRoutes() {
       <Route path="book" element={<BookDoctorPage />} />
       <Route path="book/time" element={<BookTimePage />} />
       <Route path="book/confirm" element={<BookConfirmPage />} />
-      <Route path="services/*" element={<Soon title="Услуги без первичного приёма" />} />
-      <Route path="prices" element={<Soon title="Прайс-лист" />} />
+      <Route path="services" element={<ServicesPage />} />
+      <Route path="services/time" element={<ServiceTimePage />} />
+      <Route path="prices" element={<PricesPage />} />
       <Route path="medcard" element={<MedcardPage />} />
       <Route path="medcard/appointments" element={<AppointmentsPage />} />
       <Route path="medcard/appointments/:id" element={<AppointmentPage />} />

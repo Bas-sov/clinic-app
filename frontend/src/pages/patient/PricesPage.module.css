@@ -1,0 +1,44 @@
+.group {
+  gap: 0;
+}
+
+.title {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 10px 0;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.row:hover .name {
+  color: var(--color-primary);
+}
+
+.name {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.price {
+  flex-shrink: 0;
+  font-weight: var(--weight-semibold);
+}
+
+.chevron {
+  flex-shrink: 0;
+  color: var(--color-muted);
+}
+
+.muted {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
