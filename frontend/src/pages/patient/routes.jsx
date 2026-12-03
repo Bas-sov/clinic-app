@@ -1,28 +1,19 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 
-import EmptyState from '@/components/EmptyState';
 import AppointmentPage from '@/pages/patient/AppointmentPage';
 import AppointmentsPage from '@/pages/patient/AppointmentsPage';
 import BookConfirmPage from '@/pages/patient/book/BookConfirmPage';
 import BookDoctorPage from '@/pages/patient/book/BookDoctorPage';
 import BookTimePage from '@/pages/patient/book/BookTimePage';
+import DocumentsPage from '@/pages/patient/DocumentsPage';
 import HomePage from '@/pages/patient/HomePage';
-import PatientLayout from '@/pages/patient/Layout';
 import MedcardPage from '@/pages/patient/MedcardPage';
 import PricesPage from '@/pages/patient/PricesPage';
 import ProfilePage from '@/pages/patient/ProfilePage';
 import ReschedulePage from '@/pages/patient/ReschedulePage';
 import ServicesPage from '@/pages/patient/services/ServicesPage';
 import ServiceTimePage from '@/pages/patient/services/ServiceTimePage';
-
-// Временная страница для разделов, которые ещё не сделаны.
-function Soon({ title }) {
-  return (
-    <PatientLayout title={title} onBack={() => window.history.back()}>
-      <EmptyState title="Раздел в разработке" />
-    </PatientLayout>
-  );
-}
+import { DOCUMENT_KINDS } from '@/utils/documents';
 
 /** Все адреса кабинета пациента (/patient/...). App.jsx подключает этот файл один раз. */
 export default function PatientRoutes() {
@@ -39,10 +30,14 @@ export default function PatientRoutes() {
       <Route path="medcard/appointments" element={<AppointmentsPage />} />
       <Route path="medcard/appointments/:id" element={<AppointmentPage />} />
       <Route path="medcard/appointments/:id/reschedule" element={<ReschedulePage />} />
-      <Route path="medcard/analyses" element={<Soon title="Анализы" />} />
-      <Route path="medcard/sick-leaves" element={<Soon title="Больничные" />} />
-      <Route path="medcard/certificates" element={<Soon title="Справки" />} />
-      <Route path="medcard/prescriptions" element={<Soon title="Рецепты" />} />
+      {/* Четыре явных адреса документов: неизвестный вид уходит в «*», а не на пустую страницу. */}
+      {Object.keys(DOCUMENT_KINDS).map((kind) => (
+        <Route
+          key={kind}
+          path={`medcard/${kind}`}
+          element={<DocumentsPage key={kind} kind={kind} />}
+        />
+      ))}
       <Route path="profile" element={<ProfilePage />} />
       <Route path="*" element={<Navigate to="/patient" replace />} />
     </Routes>
