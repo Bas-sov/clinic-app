@@ -69,6 +69,28 @@ export function fullName(person) {
   return [person.last_name, person.first_name, person.middle_name].filter(Boolean).join(' ');
 }
 
+/** Фамилия и инициалы: 'Соколова Е. В.'. */
+export function shortName(person) {
+  const initials = [person.first_name, person.middle_name]
+    .filter(Boolean)
+    .map((part) => `${part[0]}.`)
+    .join(' ');
+  return `${person.last_name} ${initials}`.trim();
+}
+
+/** Категории услуг из бэкенда (ServiceCategory). */
+export const SERVICE_CATEGORY = {
+  consultation: 'Консультация',
+  analysis: 'Лаборатория',
+  procedure: 'Процедура',
+};
+
+/** Кто отменил запись (CancelInitiator). */
+export const CANCELED_BY = {
+  patient: 'Пациент',
+  administrator: 'Администратор',
+};
+
 /** Подписи и цвета статусов записи для <Badge tone=...>. */
 export const APPOINTMENT_STATUS = {
   planned: { label: 'Запланирована', tone: 'success' },

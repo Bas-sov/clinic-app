@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 
 import EmptyState from '@/components/EmptyState';
+import AppointmentPage from '@/pages/patient/AppointmentPage';
+import AppointmentsPage from '@/pages/patient/AppointmentsPage';
 import HomePage from '@/pages/patient/HomePage';
 import PatientLayout from '@/pages/patient/Layout';
 import MedcardPage from '@/pages/patient/MedcardPage';
@@ -24,7 +26,8 @@ export default function PatientRoutes() {
       <Route path="services/*" element={<Soon title="Услуги без первичного приёма" />} />
       <Route path="prices" element={<Soon title="Прайс-лист" />} />
       <Route path="medcard" element={<MedcardPage />} />
-      <Route path="medcard/appointments/*" element={<Soon title="Мои записи" />} />
+      <Route path="medcard/appointments" element={<AppointmentsPage />} />
+      <Route path="medcard/appointments/:id" element={<AppointmentPage />} />
       <Route path="medcard/analyses" element={<Soon title="Анализы" />} />
       <Route path="medcard/sick-leaves" element={<Soon title="Больничные" />} />
       <Route path="medcard/certificates" element={<Soon title="Справки" />} />
