@@ -1,0 +1,30 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+
+import EmptyState from '@/components/EmptyState';
+import AppointmentsPage from '@/pages/admin/AppointmentsPage';
+import AdminLayout from '@/pages/admin/Layout';
+import ProfilePage from '@/pages/admin/ProfilePage';
+
+// Временная страница для разделов, которые ещё не сделаны.
+function Soon({ title }) {
+  return (
+    <AdminLayout title={title}>
+      <EmptyState title="Раздел в разработке" />
+    </AdminLayout>
+  );
+}
+
+/** Все адреса кабинета администратора (/admin/...). App.jsx подключает этот файл один раз. */
+export default function AdminRoutes() {
+  return (
+    <Routes>
+      <Route index element={<AppointmentsPage />} />
+      <Route path="schedule" element={<Soon title="Расписание" />} />
+      <Route path="doctors" element={<Soon title="Врачи" />} />
+      <Route path="patients" element={<Soon title="Пациенты" />} />
+      <Route path="services" element={<Soon title="Прайс-лист" />} />
+      <Route path="profile" element={<ProfilePage />} />
+      <Route path="*" element={<Navigate to="/admin" replace />} />
+    </Routes>
+  );
+}
