@@ -3,6 +3,9 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import EmptyState from '@/components/EmptyState';
 import AppointmentPage from '@/pages/patient/AppointmentPage';
 import AppointmentsPage from '@/pages/patient/AppointmentsPage';
+import BookConfirmPage from '@/pages/patient/book/BookConfirmPage';
+import BookDoctorPage from '@/pages/patient/book/BookDoctorPage';
+import BookTimePage from '@/pages/patient/book/BookTimePage';
 import HomePage from '@/pages/patient/HomePage';
 import PatientLayout from '@/pages/patient/Layout';
 import MedcardPage from '@/pages/patient/MedcardPage';
@@ -22,7 +25,9 @@ export default function PatientRoutes() {
   return (
     <Routes>
       <Route index element={<HomePage />} />
-      <Route path="book/*" element={<Soon title="Запись на приём" />} />
+      <Route path="book" element={<BookDoctorPage />} />
+      <Route path="book/time" element={<BookTimePage />} />
+      <Route path="book/confirm" element={<BookConfirmPage />} />
       <Route path="services/*" element={<Soon title="Услуги без первичного приёма" />} />
       <Route path="prices" element={<Soon title="Прайс-лист" />} />
       <Route path="medcard" element={<MedcardPage />} />

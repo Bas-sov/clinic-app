@@ -58,6 +58,28 @@ export function todayISO() {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
+/** '2026-11' → '2026-12' (shift = 1) или '2026-10' (shift = -1). */
+export function shiftMonth(month, shift) {
+  const [y, m] = month.split('-').map(Number);
+  const date = new Date(y, m - 1 + shift, 1);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+}
+
+/** Последний день месяца: '2026-11' → '2026-11-30'. */
+export function monthEnd(month) {
+  const [y, m] = month.split('-').map(Number);
+  return `${month}-${String(new Date(y, m, 0).getDate()).padStart(2, '0')}`;
+}
+
+/** Склонение: plural(14, ['год', 'года', 'лет']) → 'лет'. */
+export function plural(n, [one, few, many]) {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return one;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
+  return many;
+}
+
 /** '+79161284053' → '+7 916 128-40-53'. Другие номера возвращает как есть. */
 export function formatPhone(phone) {
   const match = /^\+7(\d{3})(\d{3})(\d{2})(\d{2})$/.exec(phone ?? '');
