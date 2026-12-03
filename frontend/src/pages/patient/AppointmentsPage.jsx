@@ -1,4 +1,4 @@
-import { CalendarPlus } from 'lucide-react';
+import { CalendarPlus, Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 
@@ -81,11 +81,22 @@ export default function AppointmentsPage() {
           {tab === 'upcoming' && appointment.service.preparation && (
             <Notice title="Подготовьтесь к визиту">{appointment.service.preparation}</Notice>
           )}
-          {/* В «Прошедших» бывают незакрытые planned — их уже не отменить. */}
+          {/* В «Прошедших» бывают незакрытые planned — их уже не перенести и не отменить. */}
           {tab === 'upcoming' && appointment.status === 'planned' && (
-            <Button variant="danger" block onClick={() => setCanceling(appointment)}>
-              Отменить запись
-            </Button>
+            <>
+              <Button
+                as={Link}
+                to={`/patient/medcard/appointments/${appointment.id}/reschedule`}
+                variant="soft"
+                icon={Pencil}
+                block
+              >
+                Изменить запись
+              </Button>
+              <Button variant="danger" block onClick={() => setCanceling(appointment)}>
+                Отменить запись
+              </Button>
+            </>
           )}
         </AppointmentCard>
       ))}

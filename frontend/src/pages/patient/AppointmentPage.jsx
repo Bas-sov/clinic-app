@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Pencil } from 'lucide-react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import { useApiData } from '@/api/useApiData';
 import Button from '@/components/Button';
@@ -52,9 +53,20 @@ export default function AppointmentPage() {
               <Notice title="Подготовьтесь к визиту">{appointment.service.preparation}</Notice>
             )}
             {canCancel && (
-              <Button variant="danger" block onClick={() => setCanceling(true)}>
-                Отменить запись
-              </Button>
+              <>
+                <Button
+                  as={Link}
+                  to={`/patient/medcard/appointments/${appointment.id}/reschedule`}
+                  variant="soft"
+                  icon={Pencil}
+                  block
+                >
+                  Изменить запись
+                </Button>
+                <Button variant="danger" block onClick={() => setCanceling(true)}>
+                  Отменить запись
+                </Button>
+              </>
             )}
           </AppointmentCard>
 

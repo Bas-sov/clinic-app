@@ -11,6 +11,7 @@ import PatientLayout from '@/pages/patient/Layout';
 import MedcardPage from '@/pages/patient/MedcardPage';
 import PricesPage from '@/pages/patient/PricesPage';
 import ProfilePage from '@/pages/patient/ProfilePage';
+import ReschedulePage from '@/pages/patient/ReschedulePage';
 import ServicesPage from '@/pages/patient/services/ServicesPage';
 import ServiceTimePage from '@/pages/patient/services/ServiceTimePage';
 
@@ -37,6 +38,7 @@ export default function PatientRoutes() {
       <Route path="medcard" element={<MedcardPage />} />
       <Route path="medcard/appointments" element={<AppointmentsPage />} />
       <Route path="medcard/appointments/:id" element={<AppointmentPage />} />
+      <Route path="medcard/appointments/:id/reschedule" element={<ReschedulePage />} />
       <Route path="medcard/analyses" element={<Soon title="Анализы" />} />
       <Route path="medcard/sick-leaves" element={<Soon title="Больничные" />} />
       <Route path="medcard/certificates" element={<Soon title="Справки" />} />

@@ -1,5 +1,5 @@
 import { ArrowRight } from 'lucide-react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 import { useApiData } from '@/api/useApiData';
 import Button from '@/components/Button';
@@ -15,6 +15,7 @@ import BookingSteps from '@/pages/patient/book/BookingSteps';
 import DoctorCard from '@/pages/patient/book/DoctorCard';
 import PatientLayout from '@/pages/patient/Layout';
 import { useGoBack } from '@/pages/patient/useGoBack';
+import { useParamsUpdate } from '@/pages/patient/useParamsUpdate';
 import { formatDate, monthEnd, todayISO } from '@/utils/format';
 
 const none = () => Promise.resolve(null);
@@ -26,7 +27,7 @@ const none = () => Promise.resolve(null);
 export default function BookDoctorPage() {
   const navigate = useNavigate();
   const goBack = useGoBack('/patient');
-  const [params, setParams] = useSearchParams();
+  const [params, update] = useParamsUpdate();
   const specialtyId = params.get('specialty');
   const doctorId = params.get('doctor');
   const date = params.get('date');
@@ -41,16 +42,6 @@ export default function BookDoctorPage() {
   );
   const available = new Set(slots.data?.map((s) => s.work_date));
   const doctor = doctors.data?.find((d) => String(d.id) === doctorId);
-
-  // Выбор меняет адрес без новой записи в истории; смена врача или специальности сбрасывает дату.
-  function update(changes) {
-    const next = Object.fromEntries(params);
-    Object.entries(changes).forEach(([key, value]) => {
-      if (value == null) delete next[key];
-      else next[key] = value;
-    });
-    setParams(next, { replace: true });
-  }
 
   const specialtyOptions = (specialties.data ?? []).map((s) => ({
     value: String(s.id),

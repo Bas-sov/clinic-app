@@ -1,28 +1,27 @@
 import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import { useApiData } from '@/api/useApiData';
 import Button from '@/components/Button';
 import Card from '@/components/Card';
 import ErrorMessage from '@/components/ErrorMessage';
-import MonthCalendar from '@/components/MonthCalendar';
 import Notice from '@/components/Notice';
-import Spinner from '@/components/Spinner';
-import TimeSlots from '@/components/TimeSlots';
+import SlotPicker from '@/components/SlotPicker';
 import { getClinic, getServiceSlots, listServices } from '@/pages/patient/api';
 import styles from '@/pages/patient/book/Book.module.css';
 import BookingSteps from '@/pages/patient/book/BookingSteps';
 import PatientLayout from '@/pages/patient/Layout';
 import ServiceCard from '@/pages/patient/services/ServiceCard';
 import { useGoBack } from '@/pages/patient/useGoBack';
-import { formatDate, formatWeekday, monthEnd, plural, todayISO } from '@/utils/format';
+import { useParamsUpdate } from '@/pages/patient/useParamsUpdate';
+import { monthEnd, todayISO } from '@/utils/format';
 
 /** Шаг 2 записи на услугу: день и время на одном экране (?service=&month=&date=), как в макете. */
 export default function ServiceTimePage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const [params, setParams] = useSearchParams();
+  const [params, update] = useParamsUpdate();
   const serviceId = params.get('service');
   const date = params.get('date');
   const thisMonth = todayISO().slice(0, 7);
@@ -39,16 +38,10 @@ export default function ServiceTimePage() {
   const slotTaken = location.state?.slotTaken;
 
   const service = services.data?.find((s) => String(s.id) === serviceId);
-  const available = new Set(slots.data?.map((s) => s.work_date));
-  const daySlots = slots.data?.filter((s) => s.work_date === date) ?? [];
+  const cabinet = slots.data?.find((s) => s.work_date === date)?.cabinet;
 
-  function update(changes) {
-    const next = Object.fromEntries(params);
-    Object.entries(changes).forEach(([key, value]) => {
-      if (value == null) delete next[key];
-      else next[key] = value;
-    });
-    setParams(next, { replace: true });
+  function choose(changes) {
+    update(changes);
     setSlotId(null);
   }
 
@@ -67,60 +60,30 @@ export default function ServiceTimePage() {
             <Link to="/patient/services">Выбрать другую услугу</Link>
           </ErrorMessage>
         )}
-        {service && <ServiceCard service={service} />}
 
         {service && (
-          <Card>
-            <MonthCalendar
+          <>
+            <ServiceCard service={service} />
+            <SlotPicker
               month={month}
               minMonth={thisMonth}
-              onMonthChange={(value) => update({ month: value })}
-              available={available}
-              value={date}
-              onChange={(value) => update({ date: value })}
+              onMonthChange={(value) => choose({ month: value })}
+              date={date}
+              onDateChange={(value) => choose({ date: value })}
+              slots={slots.data}
               loading={slots.loading}
+              error={slots.error}
+              onRetry={slots.reload}
+              slotId={slotId}
+              onSlotChange={(slot) => setSlotId(slot.id)}
             />
-            {slots.error && (
-              <ErrorMessage onRetry={slots.reload}>{slots.error.message}</ErrorMessage>
-            )}
-            {slots.data?.length === 0 && (
-              <p className={styles.muted}>
-                В этом месяце свободного времени нет — посмотрите следующий.
-              </p>
-            )}
-          </Card>
+          </>
         )}
 
-        {service && date && (
-          <Card>
-            <div className={styles.row}>
-              <div>
-                <p className={styles.heading}>Свободное время</p>
-                <p className={styles.muted}>
-                  {formatDate(date)}, {formatWeekday(date)} · по часам клиники
-                </p>
-              </div>
-              {slots.data && (
-                <span className={styles.chip}>
-                  {daySlots.length}{' '}
-                  {plural(daySlots.length, ['свободный', 'свободных', 'свободных'])}
-                </span>
-              )}
-            </div>
-            {slots.loading && <Spinner />}
-            {daySlots.length > 0 && (
-              <TimeSlots slots={daySlots} value={slotId} onChange={(s) => setSlotId(s.id)} />
-            )}
-            {slots.data && daySlots.length === 0 && (
-              <p className={styles.muted}>На этот день свободного времени не осталось.</p>
-            )}
-          </Card>
-        )}
-
-        {service && daySlots[0] && (
+        {cabinet && (
           <Card>
             <p className={styles.doctorName}>
-              {clinic?.name ?? 'Эконом Клиника'} · процедурный кабинет {daySlots[0].cabinet}
+              {clinic?.name ?? 'Эконом Клиника'} · процедурный кабинет {cabinet}
             </p>
             {clinic && <p className={styles.muted}>{clinic.address}</p>}
           </Card>
