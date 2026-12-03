@@ -1,4 +1,4 @@
-import { House, UserRound } from 'lucide-react';
+import { FolderHeart, House, UserRound } from 'lucide-react';
 
 import { useAuth } from '@/auth/auth-context';
 import AppShell from '@/components/AppShell';
@@ -6,6 +6,7 @@ import { fullName } from '@/utils/format';
 
 const MENU = [
   { to: '/patient', label: 'Главная', icon: House, end: true },
+  { to: '/patient/medcard', label: 'Медкарта', icon: FolderHeart },
   { to: '/patient/profile', label: 'Профиль', icon: UserRound },
 ];
 
