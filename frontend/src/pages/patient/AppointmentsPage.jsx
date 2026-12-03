@@ -102,7 +102,9 @@ export default function AppointmentsPage() {
       ))}
 
       {data && data.total > data.items.length && (
-        <p className={styles.note}>Показаны последние {data.items.length} записей.</p>
+        <p className={styles.note}>
+          Показаны {tab === 'upcoming' ? 'ближайшие' : 'последние'} {data.items.length} записей.
+        </p>
       )}
       {tab === 'upcoming' && data?.items.length > 0 && (
         <p className={styles.note}>

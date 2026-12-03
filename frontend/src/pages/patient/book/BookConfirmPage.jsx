@@ -21,6 +21,7 @@ import {
 import styles from '@/pages/patient/book/Book.module.css';
 import BookingSteps from '@/pages/patient/book/BookingSteps';
 import DoctorCard from '@/pages/patient/book/DoctorCard';
+import { isId, isISODate } from '@/pages/patient/book/params';
 import PatientLayout from '@/pages/patient/Layout';
 import ServiceCard from '@/pages/patient/services/ServiceCard';
 import { useGoBack } from '@/pages/patient/useGoBack';
@@ -42,20 +43,30 @@ export default function BookConfirmPage() {
   const doctorId = params.get('doctor');
   const serviceId = params.get('service');
   const date = params.get('date');
-  const slotId = Number(params.get('slot'));
+  const slotParam = params.get('slot');
+  const slotId = Number(slotParam);
   const isService = Boolean(serviceId);
+  const ownerOk = isService ? isId(serviceId) : isId(doctorId);
+  // Без врача/услуги или даты возвращать некуда — начинаем запись сначала.
+  const valid = ownerOk && isISODate(date);
   const timePage = isService
     ? `/patient/services/time?service=${serviceId}&date=${date}`
     : `/patient/book/time?doctor=${doctorId}&date=${date}`;
   const goBack = useGoBack(timePage);
 
-  const doctor = useApiData(isService ? none : () => getDoctor(doctorId), [doctorId, isService]);
+  const doctor = useApiData(valid && !isService ? () => getDoctor(doctorId) : none, [
+    valid,
+    doctorId,
+    isService,
+  ]);
   // Отдельного запроса «услуга по номеру» у пациента нет — берём из общего списка.
-  const services = useApiData(isService ? () => listServices() : none, [isService]);
+  const services = useApiData(valid && isService ? () => listServices() : none, [valid, isService]);
   const slots = useApiData(
-    () =>
-      isService ? getServiceSlots(serviceId, date, date) : getDoctorSlots(doctorId, date, date),
-    [doctorId, serviceId, date],
+    valid
+      ? () =>
+          isService ? getServiceSlots(serviceId, date, date) : getDoctorSlots(doctorId, date, date)
+      : none,
+    [valid, doctorId, serviceId, date],
   );
   const { data: clinic } = useApiData(getClinic, []);
   const [saving, setSaving] = useState(false);
@@ -64,6 +75,9 @@ export default function BookConfirmPage() {
   const owner = isService ? service : doctor.data;
   const price = isService ? service?.price : doctor.data?.consultation_price;
   const slot = slots.data?.find((s) => s.id === slotId);
+  if (!valid) return <Navigate to={isService ? '/patient/services' : '/patient/book'} replace />;
+  // Слот не выбран вовсе — просто к выбору времени; выбранного нет среди свободных — его заняли.
+  if (!isId(slotParam)) return <Navigate to={timePage} replace />;
   if (slots.data && !slot) return <Navigate to={timePage} replace state={{ slotTaken: true }} />;
 
   async function confirm() {

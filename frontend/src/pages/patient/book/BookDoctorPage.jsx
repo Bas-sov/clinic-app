@@ -13,6 +13,7 @@ import { getDoctorSlots, listDoctors, listSpecialties } from '@/pages/patient/ap
 import styles from '@/pages/patient/book/Book.module.css';
 import BookingSteps from '@/pages/patient/book/BookingSteps';
 import DoctorCard from '@/pages/patient/book/DoctorCard';
+import { isId, isISODate, monthFrom } from '@/pages/patient/book/params';
 import PatientLayout from '@/pages/patient/Layout';
 import { useGoBack } from '@/pages/patient/useGoBack';
 import { useParamsUpdate } from '@/pages/patient/useParamsUpdate';
@@ -28,11 +29,11 @@ export default function BookDoctorPage() {
   const navigate = useNavigate();
   const goBack = useGoBack('/patient');
   const [params, update] = useParamsUpdate();
-  const specialtyId = params.get('specialty');
-  const doctorId = params.get('doctor');
-  const date = params.get('date');
+  const specialtyId = isId(params.get('specialty')) ? params.get('specialty') : null;
+  const doctorId = isId(params.get('doctor')) ? params.get('doctor') : null;
+  const date = isISODate(params.get('date')) ? params.get('date') : null;
   const thisMonth = todayISO().slice(0, 7);
-  const month = params.get('month') ?? date?.slice(0, 7) ?? thisMonth;
+  const month = monthFrom(params, date, thisMonth);
 
   const specialties = useApiData(listSpecialties, []);
   const doctors = useApiData(specialtyId ? () => listDoctors(specialtyId) : none, [specialtyId]);

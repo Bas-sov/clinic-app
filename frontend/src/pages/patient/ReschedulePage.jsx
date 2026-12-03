@@ -1,6 +1,6 @@
 import { CalendarClock } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import { useApiData } from '@/api/useApiData';
 import Button from '@/components/Button';
@@ -20,6 +20,7 @@ import AppointmentCard from '@/pages/patient/components/AppointmentCard';
 import PatientLayout from '@/pages/patient/Layout';
 import { useGoBack } from '@/pages/patient/useGoBack';
 import { useParamsUpdate } from '@/pages/patient/useParamsUpdate';
+import { isISODate, monthFrom } from '@/pages/patient/book/params';
 import { formatDate, formatTime, monthEnd, todayISO } from '@/utils/format';
 
 const none = () => Promise.resolve(null);
@@ -42,10 +43,11 @@ export default function ReschedulePage() {
   const toast = useToast();
   const detailPage = `/patient/medcard/appointments/${id}`;
   const goBack = useGoBack(detailPage);
+  const location = useLocation();
   const [params, update] = useParamsUpdate();
-  const date = params.get('date');
+  const date = isISODate(params.get('date')) ? params.get('date') : null;
   const thisMonth = todayISO().slice(0, 7);
-  const month = params.get('month') ?? date?.slice(0, 7) ?? thisMonth;
+  const month = monthFrom(params, date, thisMonth);
 
   const appointment = useApiData(() => getAppointment(id), [id]);
   const a = appointment.data;
@@ -80,7 +82,10 @@ export default function ReschedulePage() {
     try {
       await rescheduleAppointment(a.id, slot.id);
       toast('Запись перенесена');
-      navigate(detailPage, { replace: true });
+      // Назад — туда, откуда пришли (детали или список заново загрузятся с новым временем):
+      // иначе в истории окажутся две страницы деталей подряд.
+      if (location.key === 'default') navigate(detailPage, { replace: true });
+      else navigate(-1);
     } catch (e) {
       toast(e.message, 'error');
       setSaving(false);

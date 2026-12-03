@@ -1,6 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { useApiData } from '@/api/useApiData';
 import Button from '@/components/Button';
@@ -14,25 +14,36 @@ import { getClinic, getDoctor, getDoctorSlots } from '@/pages/patient/api';
 import styles from '@/pages/patient/book/Book.module.css';
 import BookingSteps from '@/pages/patient/book/BookingSteps';
 import DoctorCard from '@/pages/patient/book/DoctorCard';
+import { isId, isISODate } from '@/pages/patient/book/params';
 import PatientLayout from '@/pages/patient/Layout';
+import { useFlashState } from '@/pages/patient/useFlashState';
 import { useGoBack } from '@/pages/patient/useGoBack';
+
+const none = () => Promise.resolve(null);
 import { formatDate, formatPrice, formatWeekday, plural } from '@/utils/format';
 
 /** Шаг 2 записи: свободное время у врача на выбранный день (?doctor=&date=). */
 export default function BookTimePage() {
   const navigate = useNavigate();
-  const location = useLocation();
   const [params] = useSearchParams();
   const doctorId = params.get('doctor');
   const date = params.get('date');
+  const valid = isId(doctorId) && isISODate(date);
   const goBack = useGoBack(`/patient/book`);
 
-  const doctor = useApiData(() => getDoctor(doctorId), [doctorId]);
-  const slots = useApiData(() => getDoctorSlots(doctorId, date, date), [doctorId, date]);
+  const doctor = useApiData(valid ? () => getDoctor(doctorId) : none, [valid, doctorId]);
+  const slots = useApiData(valid ? () => getDoctorSlots(doctorId, date, date) : none, [
+    valid,
+    doctorId,
+    date,
+  ]);
   const { data: clinic } = useApiData(getClinic, []);
   const [slotId, setSlotId] = useState(null);
   // Сюда возвращает подтверждение, если выбранное время успели занять.
-  const slotTaken = location.state?.slotTaken;
+  const slotTaken = useFlashState('slotTaken');
+
+  // Старая закладка или адрес, набранный вручную, — начинаем запись сначала.
+  if (!valid) return <Navigate to="/patient/book" replace />;
 
   const changeLink = doctor.data
     ? `/patient/book?specialty=${doctor.data.specialty.id}&doctor=${doctorId}&date=${date}`
