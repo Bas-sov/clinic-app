@@ -1,7 +1,8 @@
 import { lazy, Suspense } from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { Route, Routes, useLocation } from 'react-router-dom';
 
 import RequireRole from '@/auth/RequireRole';
+import ErrorBoundary from '@/components/ErrorBoundary';
 import AdminRoutes from '@/pages/admin/routes';
 import GuestOnly from '@/pages/auth/GuestOnly';
 import NotFoundPage from '@/pages/auth/NotFoundPage';
@@ -15,6 +16,16 @@ import PatientRoutes from '@/pages/patient/routes';
 const UiShowcase = import.meta.env.DEV ? lazy(() => import('@/dev/UiShowcase')) : null;
 
 export default function App() {
+  const { pathname } = useLocation();
+
+  return (
+    <ErrorBoundary resetKey={pathname}>
+      <AppRoutes />
+    </ErrorBoundary>
+  );
+}
+
+function AppRoutes() {
   return (
     <Routes>
       {UiShowcase && (
