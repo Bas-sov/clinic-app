@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Button from '@/components/Button';
 import TextField from '@/components/TextField';
 import { useToast } from '@/components/toast-context';
-import styles from '@/pages/doctor/PatientCardPage.module.css';
+import styles from '@/components/medcard/Medcard.module.css';
 import { todayISO } from '@/utils/format';
 
 /*

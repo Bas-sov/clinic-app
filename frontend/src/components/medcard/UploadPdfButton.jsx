@@ -3,13 +3,12 @@ import { useRef, useState } from 'react';
 
 import Button from '@/components/Button';
 import { useToast } from '@/components/toast-context';
-import { uploadDocumentFile } from '@/pages/doctor/api';
 
 // Тот же предел, что на сервере: заранее проверяем, чтобы не грузить 50 МБ ради отказа.
 const MAX_BYTES = 10 * 1024 * 1024;
 
 /** «Загрузить PDF» / «Заменить PDF» для документа медкарты. onUploaded — перезагрузить медкарту. */
-export default function UploadPdfButton({ kind, docId, hasFile, onUploaded }) {
+export default function UploadPdfButton({ hasFile, onUpload, onUploaded }) {
   const toast = useToast();
   const input = useRef(null);
   const [uploading, setUploading] = useState(false);
@@ -26,7 +25,7 @@ export default function UploadPdfButton({ kind, docId, hasFile, onUploaded }) {
     }
     setUploading(true);
     try {
-      await uploadDocumentFile(kind, docId, file);
+      await onUpload(file);
       toast(hasFile ? 'PDF заменён' : 'PDF загружен');
       onUploaded();
     } catch (e) {

@@ -4,11 +4,10 @@ import { useState } from 'react';
 import Button from '@/components/Button';
 import TextField from '@/components/TextField';
 import { useToast } from '@/components/toast-context';
-import { updateAnalysis } from '@/pages/doctor/api';
-import styles from '@/pages/doctor/PatientCardPage.module.css';
+import styles from '@/components/medcard/Medcard.module.css';
 
 /** «Внести результат» анализа: после сохранения сервер сам пересчитает статус («Готов»). */
-export default function AnalysisResultForm({ analysis, onSaved }) {
+export default function AnalysisResultForm({ analysis, onSave, onSaved }) {
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const [result, setResult] = useState(analysis.result ?? '');
@@ -26,7 +25,7 @@ export default function AnalysisResultForm({ analysis, onSaved }) {
   async function save() {
     setSaving(true);
     try {
-      await updateAnalysis(analysis.id, {
+      await onSave({
         result: result.trim() || null,
         comment: comment.trim() || null,
       });
