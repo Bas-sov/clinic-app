@@ -9,8 +9,19 @@ import DocumentCard from '@/components/DocumentCard';
 import ErrorMessage from '@/components/ErrorMessage';
 import Spinner from '@/components/Spinner';
 import { useToast } from '@/components/toast-context';
-import { downloadDocumentFile, getPatientCard } from '@/pages/doctor/api';
+import {
+  createAnalysis,
+  createCertificate,
+  createSickLeave,
+  downloadDocumentFile,
+  getPatientCard,
+} from '@/pages/doctor/api';
 import AnalysisResultForm from '@/pages/doctor/components/AnalysisResultForm';
+import {
+  AddAnalysisForm,
+  AddCertificateForm,
+  AddSickLeaveForm,
+} from '@/pages/doctor/components/DocumentForms';
 import UploadPdfButton from '@/pages/doctor/components/UploadPdfButton';
 import DoctorLayout from '@/pages/doctor/Layout';
 import styles from '@/pages/doctor/PatientCardPage.module.css';
@@ -32,6 +43,19 @@ const SECTIONS = [
   ['certificates', 'certificates'],
   ['prescriptions', 'prescriptions'],
 ];
+
+// Форма и запрос создания по виду документа. Рецепты создаются только на приёме.
+const CREATORS = {
+  analyses: [AddAnalysisForm, createAnalysis],
+  'sick-leaves': [AddSickLeaveForm, createSickLeave],
+  certificates: [AddCertificateForm, createCertificate],
+};
+
+function AddDocument({ kind, patientId, onCreated }) {
+  if (!CREATORS[kind]) return null;
+  const [Form, create] = CREATORS[kind];
+  return <Form onCreate={(data) => create(patientId, data)} onCreated={onCreated} />;
+}
 
 function Section({ title, count, children }) {
   return (
@@ -106,6 +130,7 @@ export default function PatientCardPage() {
         {card &&
           SECTIONS.map(([kind, key]) => (
             <Section key={kind} title={DOCUMENT_KINDS[kind].title} count={card[key].length}>
+              <AddDocument kind={kind} patientId={id} onCreated={reload} />
               {card[key].length === 0 && (
                 <p className={styles.muted}>{DOCUMENT_KINDS[kind].empty}</p>
               )}
