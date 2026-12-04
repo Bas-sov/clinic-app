@@ -1,0 +1,6 @@
+.center {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-6);
+  color: var(--color-primary);
+}
