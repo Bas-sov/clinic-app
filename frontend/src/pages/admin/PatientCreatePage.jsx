@@ -79,9 +79,14 @@ export default function PatientCreatePage() {
                 type="tel"
                 placeholder="+7 900 000-00-00"
                 maxLength={20}
-                {...form.field('phone')}
+                {...form.field('phone', ['email'])}
               />
-              <TextField label="Email" type="email" maxLength={255} {...form.field('email')} />
+              <TextField
+                label="Email"
+                type="email"
+                maxLength={255}
+                {...form.field('email', ['phone'])}
+              />
             </div>
             <p className={styles.muted}>
               Нужен телефон или email: на них пациент получает код для входа.

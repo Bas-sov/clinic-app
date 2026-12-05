@@ -21,6 +21,12 @@ export default function PatientsPage() {
   const [params, setParams] = useSearchParams();
   const query = params.get('q') ?? '';
   const [input, setInput] = useState(query);
+  // Адрес сменился без формы (кнопка «Назад» в браузере) — поле показывает тот же запрос, что и список.
+  const [shownQuery, setShownQuery] = useState(query);
+  if (query !== shownQuery) {
+    setShownQuery(query);
+    setInput(query);
+  }
   const { data, loading, error, reload } = useApiData(
     () => listPatients({ search: query || undefined, limit: LIMIT }),
     [query],

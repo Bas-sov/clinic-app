@@ -12,13 +12,18 @@ export function useCreateForm(initial) {
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
 
-  function field(name) {
+  /** linked — поля с общей ошибкой («телефон или email»): ввод в одно снимает её со всех. */
+  function field(name, linked = []) {
     return {
       value: values[name],
       error: errors[name],
       onChange: (e) => {
         setValues((prev) => ({ ...prev, [name]: e.target.value }));
-        setErrors((prev) => ({ ...prev, [name]: null, common: null }));
+        setErrors((prev) => ({
+          ...prev,
+          ...Object.fromEntries([name, ...linked].map((n) => [n, null])),
+          common: null,
+        }));
       },
     };
   }

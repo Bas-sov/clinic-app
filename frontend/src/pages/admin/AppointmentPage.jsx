@@ -36,6 +36,8 @@ function Row({ label, children }) {
   );
 }
 
+const CANCEL_STALE = new Set(['invalid_status', 'appointment_not_found']);
+
 function CancelDialog({ appointment, open, onClose, onDone }) {
   const toast = useToast();
   const [reason, setReason] = useState('');
@@ -51,11 +53,14 @@ function CancelDialog({ appointment, open, onClose, onDone }) {
     try {
       await cancelAppointment(appointment.id, reason.trim());
       toast('Запись отменена');
+      onDone();
     } catch (e) {
       toast(e.message, 'error');
+      setLoading(false);
+      // Запись успели изменить без нас — закрыть окно и показать актуальный статус.
+      // Остальное (нет сети) — окно остаётся открытым вместе с причиной, можно повторить.
+      if (CANCEL_STALE.has(e.code)) onDone();
     }
-    setLoading(false);
-    onDone();
   }
 
   return (

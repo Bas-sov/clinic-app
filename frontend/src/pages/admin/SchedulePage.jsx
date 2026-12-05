@@ -124,7 +124,9 @@ export default function SchedulePage() {
         <ErrorMessage onRetry={doctors.reload}>{doctors.error.message}</ErrorMessage>
       )}
       {!ready && !doctors.error && (
-        <EmptyState title="Выберите врача или кабинет">Покажем слоты на выбранный день.</EmptyState>
+        <EmptyState title={noDoctor ? 'Укажите кабинет' : 'Выберите врача или кабинет'}>
+          Покажем слоты на выбранный день.
+        </EmptyState>
       )}
       {slots.loading && <Spinner />}
       {slots.error && <ErrorMessage onRetry={slots.reload}>{slots.error.message}</ErrorMessage>}
