@@ -107,7 +107,12 @@ export function uploadDocumentFile(kind, docId, file) {
 export const downloadDocumentFile = (kind, docId) =>
   download(`/admin/${kind}/${docId}/file`, `${kind}-${docId}.pdf`);
 
-// ---------- Свободные слоты (для записи пациента по звонку) ----------
+// ---------- Каталог и свободные слоты (для записи пациента по звонку) ----------
+// Общие справочники, как у пациента: только врачи и услуги, на которые можно записаться.
+
+export const listCatalogDoctors = () => api('/doctors');
+/** category: 'analysis' | 'procedure' | 'consultation' (необязательно). */
+export const listCatalogServices = (category) => api('/services', { query: { category } });
 
 export const getDoctorSlots = (doctorId, dateFrom, dateTo) =>
   api(`/doctors/${doctorId}/slots`, { query: { date_from: dateFrom, date_to: dateTo } });

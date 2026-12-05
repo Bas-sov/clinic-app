@@ -1,5 +1,13 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
 .date {
-  max-width: 240px;
+  flex: 0 1 240px;
 }
 
 .center {
@@ -13,6 +21,12 @@
   flex-direction: row;
   align-items: center;
   gap: var(--space-3);
+  color: inherit;
+  text-decoration: none;
+}
+
+.item:hover {
+  border-color: var(--color-primary);
 }
 
 .time {

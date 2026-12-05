@@ -1,9 +1,12 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 
 import EmptyState from '@/components/EmptyState';
+import AppointmentPage from '@/pages/admin/AppointmentPage';
 import AppointmentsPage from '@/pages/admin/AppointmentsPage';
+import BookPage from '@/pages/admin/BookPage';
 import AdminLayout from '@/pages/admin/Layout';
 import ProfilePage from '@/pages/admin/ProfilePage';
+import ReschedulePage from '@/pages/admin/ReschedulePage';
 
 // Временная страница для разделов, которые ещё не сделаны.
 function Soon({ title }) {
@@ -19,6 +22,9 @@ export default function AdminRoutes() {
   return (
     <Routes>
       <Route index element={<AppointmentsPage />} />
+      <Route path="appointments/new" element={<BookPage />} />
+      <Route path="appointments/:id" element={<AppointmentPage />} />
+      <Route path="appointments/:id/reschedule" element={<ReschedulePage />} />
       <Route path="schedule" element={<Soon title="Расписание" />} />
       <Route path="doctors" element={<Soon title="Врачи" />} />
       <Route path="patients" element={<Soon title="Пациенты" />} />

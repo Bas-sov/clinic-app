@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { CalendarPlus } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
 
 import { useApiData } from '@/api/useApiData';
 import Badge from '@/components/Badge';
+import Button from '@/components/Button';
 import Card from '@/components/Card';
 import EmptyState from '@/components/EmptyState';
 import ErrorMessage from '@/components/ErrorMessage';
@@ -12,12 +14,11 @@ import styles from '@/pages/admin/AppointmentsPage.module.css';
 import AdminLayout from '@/pages/admin/Layout';
 import { APPOINTMENT_STATUS, formatDate, formatTime, fullName, todayISO } from '@/utils/format';
 
-/**
- * Записи на выбранный день.
- * Это ОБРАЗЕЦ страницы: фильтр → useApiData с зависимостью от фильтра → состояния → список.
- */
+/** Записи на выбранный день (?date=). День в адресе — после возврата из карточки он сохраняется. */
 export default function AppointmentsPage() {
-  const [day, setDay] = useState(todayISO());
+  const [params, setParams] = useSearchParams();
+  const raw = params.get('date');
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(raw ?? '') ? raw : todayISO();
   const { data, loading, error, reload } = useApiData(
     () => listAppointments({ on_date: day, limit: 100 }),
     [day],
@@ -25,13 +26,18 @@ export default function AppointmentsPage() {
 
   return (
     <AdminLayout title="Записи" subtitle={formatDate(day)}>
-      <TextField
-        label="Дата"
-        type="date"
-        value={day}
-        onChange={(e) => e.target.value && setDay(e.target.value)}
-        className={styles.date}
-      />
+      <div className={styles.toolbar}>
+        <TextField
+          label="Дата"
+          type="date"
+          value={day}
+          onChange={(e) => e.target.value && setParams({ date: e.target.value }, { replace: true })}
+          className={styles.date}
+        />
+        <Button as={Link} to="/admin/appointments/new" variant="main" icon={CalendarPlus}>
+          Записать
+        </Button>
+      </div>
 
       {loading && (
         <div className={styles.center}>
@@ -44,7 +50,7 @@ export default function AppointmentsPage() {
       {data?.items.map((a) => {
         const status = APPOINTMENT_STATUS[a.status];
         return (
-          <Card key={a.id} className={styles.item}>
+          <Card key={a.id} as={Link} to={`/admin/appointments/${a.id}`} className={styles.item}>
             <span className={styles.time}>{formatTime(a.slot.start_time)}</span>
             <div className={styles.info}>
               <p className={styles.name}>{fullName(a.patient)}</p>
