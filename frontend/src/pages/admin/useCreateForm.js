@@ -1,11 +1,16 @@
 import { useState } from 'react';
 
-// Конфликты, у которых есть своё поле в форме.
-const CODE_FIELDS = { phone_taken: 'phone', email_taken: 'email' };
+// Отказы сервера, у которых есть своё поле в форме.
+const CODE_FIELDS = {
+  phone_taken: 'phone',
+  email_taken: 'email',
+  doctor_has_appointments: 'specialty_id',
+  contact_required: 'phone',
+};
 
 /**
- * Состояние формы добавления (пациент, врач). Имена полей формы совпадают с полями API —
- * поэтому ошибки 422 сервера ложатся на поля без перевода. Ошибка без поля — в errors.common.
+ * Состояние формы добавления и изменения (пациент, врач). Имена полей формы совпадают с полями
+ * API — поэтому ошибки 422 сервера ложатся на поля без перевода. Ошибка без поля — в errors.common.
  */
 export function useCreateForm(initial) {
   const [values, setValues] = useState(initial);
@@ -39,6 +44,8 @@ export function useCreateForm(initial) {
     setSaving(true);
     try {
       await request(values);
+      // Форма изменения остаётся на экране после сохранения — кнопку нужно вернуть.
+      setSaving(false);
     } catch (e) {
       const own = CODE_FIELDS[e.code];
       const fromServer = Object.fromEntries(

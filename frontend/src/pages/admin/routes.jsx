@@ -4,8 +4,10 @@ import AppointmentPage from '@/pages/admin/AppointmentPage';
 import AppointmentsPage from '@/pages/admin/AppointmentsPage';
 import BookPage from '@/pages/admin/BookPage';
 import DoctorCreatePage from '@/pages/admin/DoctorCreatePage';
+import DoctorPage from '@/pages/admin/DoctorPage';
 import DoctorsPage from '@/pages/admin/DoctorsPage';
 import PatientCreatePage from '@/pages/admin/PatientCreatePage';
+import PatientEditPage from '@/pages/admin/PatientEditPage';
 import PatientPage from '@/pages/admin/PatientPage';
 import PatientsPage from '@/pages/admin/PatientsPage';
 import ProfilePage from '@/pages/admin/ProfilePage';
@@ -26,9 +28,11 @@ export default function AdminRoutes() {
       <Route path="schedule/new" element={<ScheduleCreatePage />} />
       <Route path="doctors" element={<DoctorsPage />} />
       <Route path="doctors/new" element={<DoctorCreatePage />} />
+      <Route path="doctors/:id" element={<DoctorPage />} />
       <Route path="patients" element={<PatientsPage />} />
       <Route path="patients/new" element={<PatientCreatePage />} />
       <Route path="patients/:id" element={<PatientPage />} />
+      <Route path="patients/:id/edit" element={<PatientEditPage />} />
       <Route path="services" element={<ServicesPage />} />
       <Route path="profile" element={<ProfilePage />} />
       <Route path="*" element={<Navigate to="/admin" replace />} />

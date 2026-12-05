@@ -1,6 +1,8 @@
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { UserPen } from 'lucide-react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import { useApiData } from '@/api/useApiData';
+import Button from '@/components/Button';
 import ErrorMessage from '@/components/ErrorMessage';
 import MedcardView from '@/components/medcard/MedcardView';
 import Spinner from '@/components/Spinner';
@@ -52,6 +54,11 @@ export default function PatientPage() {
           ) : (
             <ErrorMessage onRetry={reload}>{error.message}</ErrorMessage>
           ))}
+        {card && (
+          <Button as={Link} to={`/admin/patients/${id}/edit`} variant="soft" icon={UserPen}>
+            Изменить данные
+          </Button>
+        )}
       </MedcardView>
     </AdminLayout>
   );
