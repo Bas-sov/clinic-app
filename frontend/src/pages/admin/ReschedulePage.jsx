@@ -22,6 +22,9 @@ import { formatDate, formatTime, fullName, monthEnd, todayISO } from '@/utils/fo
 const none = () => Promise.resolve(null);
 // Время заняли или оно прошло — обновить слоты и выбрать заново.
 const SLOT_GONE = new Set(['slot_unavailable', 'slot_in_past', 'same_slot']);
+// Саму запись уже не перенести — вернуть в карточку, там виден актуальный статус.
+// Остальные ошибки (пересечение с другой записью пациента, нет сети) — остаёмся и выбираем заново.
+const STALE = new Set(['too_late', 'invalid_status', 'appointment_not_found']);
 // Услугу скрыли из каталога — её свободное время сервер больше не отдаёт.
 const SERVICE_GONE = new Set(['service_not_found', 'service_requires_doctor']);
 
@@ -61,24 +64,25 @@ export default function ReschedulePage() {
   );
 
   const goBack = () => (location.key === 'default' ? navigate(cardPage) : navigate(-1));
+  // Назад на карточку, откуда пришли: иначе в истории окажутся две карточки подряд.
+  const backToCard = () =>
+    location.key === 'default' ? navigate(cardPage, { replace: true }) : navigate(-1);
 
   async function move() {
     setSaving(true);
     try {
       await rescheduleAppointment(a.id, slot.id);
       toast('Запись перенесена');
-      // Назад на карточку, откуда пришли: иначе в истории окажутся две карточки подряд.
-      if (location.key === 'default') navigate(cardPage, { replace: true });
-      else navigate(-1);
+      backToCard();
     } catch (e) {
       toast(e.message, 'error');
       setSaving(false);
       setConfirming(false);
-      if (SLOT_GONE.has(e.code)) {
+      if (STALE.has(e.code)) {
+        backToCard();
+      } else if (SLOT_GONE.has(e.code)) {
         setSlot(null);
         slots.reload();
-      } else {
-        navigate(cardPage, { replace: true });
       }
     }
   }

@@ -14,15 +14,27 @@ import styles from '@/pages/admin/AppointmentsPage.module.css';
 import AdminLayout from '@/pages/admin/Layout';
 import { APPOINTMENT_STATUS, formatDate, formatTime, fullName, todayISO } from '@/utils/format';
 
+// Сервер отдаёт не больше 100 записей за запрос — день загружаем постранично целиком.
+const PAGE = 100;
+
+async function loadDay(day) {
+  const first = await listAppointments({ on_date: day, limit: PAGE });
+  const items = [...first.items];
+  while (items.length < first.total) {
+    const next = await listAppointments({ on_date: day, limit: PAGE, offset: items.length });
+    // Записи могли удалиться между запросами — не крутимся впустую.
+    if (next.items.length === 0) break;
+    items.push(...next.items);
+  }
+  return { items, total: items.length };
+}
+
 /** Записи на выбранный день (?date=). День в адресе — после возврата из карточки он сохраняется. */
 export default function AppointmentsPage() {
   const [params, setParams] = useSearchParams();
   const raw = params.get('date');
   const day = /^\d{4}-\d{2}-\d{2}$/.test(raw ?? '') ? raw : todayISO();
-  const { data, loading, error, reload } = useApiData(
-    () => listAppointments({ on_date: day, limit: 100 }),
-    [day],
-  );
+  const { data, loading, error, reload } = useApiData(() => loadDay(day), [day]);
 
   return (
     <AdminLayout title="Записи" subtitle={formatDate(day)}>
