@@ -1,23 +1,18 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 
-import EmptyState from '@/components/EmptyState';
 import AppointmentPage from '@/pages/admin/AppointmentPage';
 import AppointmentsPage from '@/pages/admin/AppointmentsPage';
 import BookPage from '@/pages/admin/BookPage';
-import AdminLayout from '@/pages/admin/Layout';
+import DoctorCreatePage from '@/pages/admin/DoctorCreatePage';
+import DoctorsPage from '@/pages/admin/DoctorsPage';
+import PatientCreatePage from '@/pages/admin/PatientCreatePage';
+import PatientPage from '@/pages/admin/PatientPage';
+import PatientsPage from '@/pages/admin/PatientsPage';
 import ProfilePage from '@/pages/admin/ProfilePage';
 import ReschedulePage from '@/pages/admin/ReschedulePage';
 import ScheduleCreatePage from '@/pages/admin/ScheduleCreatePage';
 import SchedulePage from '@/pages/admin/SchedulePage';
-
-// Временная страница для разделов, которые ещё не сделаны.
-function Soon({ title }) {
-  return (
-    <AdminLayout title={title}>
-      <EmptyState title="Раздел в разработке" />
-    </AdminLayout>
-  );
-}
+import ServicesPage from '@/pages/admin/ServicesPage';
 
 /** Все адреса кабинета администратора (/admin/...). App.jsx подключает этот файл один раз. */
 export default function AdminRoutes() {
@@ -29,9 +24,12 @@ export default function AdminRoutes() {
       <Route path="appointments/:id/reschedule" element={<ReschedulePage />} />
       <Route path="schedule" element={<SchedulePage />} />
       <Route path="schedule/new" element={<ScheduleCreatePage />} />
-      <Route path="doctors" element={<Soon title="Врачи" />} />
-      <Route path="patients" element={<Soon title="Пациенты" />} />
-      <Route path="services" element={<Soon title="Прайс-лист" />} />
+      <Route path="doctors" element={<DoctorsPage />} />
+      <Route path="doctors/new" element={<DoctorCreatePage />} />
+      <Route path="patients" element={<PatientsPage />} />
+      <Route path="patients/new" element={<PatientCreatePage />} />
+      <Route path="patients/:id" element={<PatientPage />} />
+      <Route path="services" element={<ServicesPage />} />
       <Route path="profile" element={<ProfilePage />} />
       <Route path="*" element={<Navigate to="/admin" replace />} />
     </Routes>
