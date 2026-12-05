@@ -3,6 +3,8 @@ import { LogOut } from 'lucide-react';
 import { useAuth } from '@/auth/auth-context';
 import Button from '@/components/Button';
 import Card from '@/components/Card';
+import ChangePasswordForm from '@/components/ChangePasswordForm';
+import { changePassword } from '@/pages/doctor/api';
 import DoctorLayout from '@/pages/doctor/Layout';
 import styles from '@/pages/doctor/ProfilePage.module.css';
 import { fullName } from '@/utils/format';
@@ -23,6 +25,7 @@ export default function ProfilePage() {
         <p className={styles.label}>Телефон</p>
         <p>{user.phone}</p>
       </Card>
+      <ChangePasswordForm onSubmit={changePassword} />
       <Button variant="outline" icon={LogOut} block onClick={logout}>
         Выйти
       </Button>
