@@ -20,6 +20,19 @@
   gap: var(--space-2);
 }
 
+/* Поле с кнопкой внутри карточки (без flex-basis: в столбце он превратился бы в высоту). */
+.inlineForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.inlineForm > :first-child {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
 .grow {
   flex: 1 1 auto;
   min-width: 0;

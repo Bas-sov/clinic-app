@@ -6,6 +6,7 @@ const CODE_FIELDS = {
   email_taken: 'email',
   doctor_has_appointments: 'specialty_id',
   contact_required: 'phone',
+  consultation_exists: 'specialty_id',
 };
 
 /**
@@ -58,7 +59,13 @@ export function useCreateForm(initial) {
     }
   }
 
-  return { values, field, submit, saving, errors };
+  /** Задать значение напрямую — для полей не из TextField (галочка, выбор вида). */
+  function set(name, value) {
+    setValues((prev) => ({ ...prev, [name]: value }));
+    setErrors((prev) => ({ ...prev, [name]: null, common: null }));
+  }
+
+  return { values, field, set, submit, saving, errors };
 }
 
 /** Пустые строки → null, остальное без пробелов по краям. */

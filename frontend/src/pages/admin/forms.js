@@ -90,3 +90,62 @@ export function validatePatient(v) {
 }
 
 export const patientPayload = cleanPayload;
+
+// ---------- Услуга ----------
+
+export const SERVICE_EMPTY = {
+  category: '',
+  specialty_id: '',
+  name: '',
+  price: '',
+  duration_minutes: '',
+  preparation: '',
+  is_visible: true,
+};
+
+export const serviceValues = (service) => ({
+  category: service.category,
+  specialty_id: text(service.specialty_id),
+  name: service.name,
+  price: String(Number(service.price)),
+  duration_minutes: String(service.duration_minutes),
+  preparation: text(service.preparation),
+  is_visible: service.is_visible,
+});
+
+const normalizePrice = (value) => value.trim().replace(',', '.');
+
+export function validateService(v) {
+  const price = normalizePrice(v.price);
+  const minutes = v.duration_minutes.trim();
+  return {
+    category: v.category ? null : 'Выберите вид услуги',
+    specialty_id:
+      v.category === 'consultation' && !v.specialty_id ? 'Выберите специальность' : null,
+    name: v.name.trim() ? null : 'Укажите название',
+    price:
+      /^\d+(\.\d{1,2})?$/.test(price) && Number(price) > 0 ? null : 'Цена больше нуля, до копеек',
+    duration_minutes:
+      /^\d+$/.test(minutes) && Number(minutes) >= 5 && Number(minutes) <= 480
+        ? null
+        : 'От 5 до 480 минут',
+  };
+}
+
+/** Тело запроса. Вид и специальность сервер принимает только при создании. */
+export function servicePayload(values, { create }) {
+  const base = {
+    name: values.name.trim(),
+    price: normalizePrice(values.price),
+    duration_minutes: Number(values.duration_minutes),
+    preparation: values.preparation.trim() || null,
+    is_visible: values.is_visible,
+  };
+  if (!create) return base;
+  const consultation = values.category === 'consultation';
+  return {
+    ...base,
+    category: values.category,
+    specialty_id: consultation ? Number(values.specialty_id) : null,
+  };
+}

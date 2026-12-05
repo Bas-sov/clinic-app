@@ -14,7 +14,9 @@ import ProfilePage from '@/pages/admin/ProfilePage';
 import ReschedulePage from '@/pages/admin/ReschedulePage';
 import ScheduleCreatePage from '@/pages/admin/ScheduleCreatePage';
 import SchedulePage from '@/pages/admin/SchedulePage';
+import ServicePage from '@/pages/admin/ServicePage';
 import ServicesPage from '@/pages/admin/ServicesPage';
+import SpecialtiesPage from '@/pages/admin/SpecialtiesPage';
 
 /** Все адреса кабинета администратора (/admin/...). App.jsx подключает этот файл один раз. */
 export default function AdminRoutes() {
@@ -34,6 +36,9 @@ export default function AdminRoutes() {
       <Route path="patients/:id" element={<PatientPage />} />
       <Route path="patients/:id/edit" element={<PatientEditPage />} />
       <Route path="services" element={<ServicesPage />} />
+      <Route path="services/new" element={<ServicePage />} />
+      <Route path="services/:id" element={<ServicePage />} />
+      <Route path="specialties" element={<SpecialtiesPage />} />
       <Route path="profile" element={<ProfilePage />} />
       <Route path="*" element={<Navigate to="/admin" replace />} />
     </Routes>

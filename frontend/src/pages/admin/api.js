@@ -82,6 +82,7 @@ export const deleteSpecialty = (id) => api(`/admin/specialties/${id}`, { method:
 
 /** category: 'consultation' | 'analysis' | 'procedure' (необязательно). */
 export const listServices = (category) => api('/admin/services', { query: { category } });
+export const getService = (id) => api(`/admin/services/${id}`);
 export const createService = (data) => api('/admin/services', { method: 'POST', body: data });
 export const updateService = (id, data) =>
   api(`/admin/services/${id}`, { method: 'PATCH', body: data });

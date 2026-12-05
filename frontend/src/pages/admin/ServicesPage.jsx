@@ -1,5 +1,6 @@
-import { Pencil } from 'lucide-react';
+import { GraduationCap, Pencil, Plus } from 'lucide-react';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 
 import { useApiData } from '@/api/useApiData';
 import Badge from '@/components/Badge';
@@ -55,7 +56,9 @@ function ServiceRow({ service, onChanged }) {
   return (
     <Card className={styles.service}>
       <div className={styles.serviceInfo}>
-        <p className={styles.name}>{service.name}</p>
+        <Link to={`/admin/services/${service.id}`} className={styles.name}>
+          {service.name}
+        </Link>
         <p className={styles.muted}>
           {SERVICE_CATEGORY[service.category]} · {service.duration_minutes} мин
         </p>
@@ -119,7 +122,7 @@ function ServiceRow({ service, onChanged }) {
 }
 
 /**
- * Прайс: цена и видимость услуг. Новая цена действует для новых записей — в старых она сохранена.
+ * Прайс: цена и видимость услуг, переходы к добавлению и изменению услуг и к специальностям. Новая цена действует для новых записей — в старых она сохранена.
  * Скрытая услуга пропадает из записи и прайса у пациента.
  */
 export default function ServicesPage() {
@@ -128,6 +131,17 @@ export default function ServicesPage() {
   return (
     <AdminLayout title="Прайс-лист" subtitle={data && `Услуг: ${data.length}`}>
       <div className={styles.column}>
+        <div className={styles.toolbar}>
+          <p className={styles.muted}>Нажмите на название, чтобы изменить услугу целиком.</p>
+          <div className={styles.priceForm}>
+            <Button as={Link} to="/admin/specialties" variant="outline" icon={GraduationCap}>
+              Специальности
+            </Button>
+            <Button as={Link} to="/admin/services/new" variant="main" icon={Plus}>
+              Добавить услугу
+            </Button>
+          </div>
+        </div>
         {loading && <Spinner />}
         {error && <ErrorMessage onRetry={reload}>{error.message}</ErrorMessage>}
         {data &&
@@ -137,6 +151,11 @@ export default function ServicesPage() {
             return (
               <section key={category} className={styles.column}>
                 <h2 className={styles.group}>{GROUP_TITLE[category]}</h2>
+                {category === 'consultation' && (
+                  <p className={styles.muted}>
+                    Если скрыть приём, к врачам этой специальности нельзя будет записаться.
+                  </p>
+                )}
                 {items.map((s) => (
                   <ServiceRow key={s.id} service={s} onChanged={reload} />
                 ))}
