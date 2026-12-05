@@ -7,6 +7,8 @@ import BookPage from '@/pages/admin/BookPage';
 import AdminLayout from '@/pages/admin/Layout';
 import ProfilePage from '@/pages/admin/ProfilePage';
 import ReschedulePage from '@/pages/admin/ReschedulePage';
+import ScheduleCreatePage from '@/pages/admin/ScheduleCreatePage';
+import SchedulePage from '@/pages/admin/SchedulePage';
 
 // Временная страница для разделов, которые ещё не сделаны.
 function Soon({ title }) {
@@ -25,7 +27,8 @@ export default function AdminRoutes() {
       <Route path="appointments/new" element={<BookPage />} />
       <Route path="appointments/:id" element={<AppointmentPage />} />
       <Route path="appointments/:id/reschedule" element={<ReschedulePage />} />
-      <Route path="schedule" element={<Soon title="Расписание" />} />
+      <Route path="schedule" element={<SchedulePage />} />
+      <Route path="schedule/new" element={<ScheduleCreatePage />} />
       <Route path="doctors" element={<Soon title="Врачи" />} />
       <Route path="patients" element={<Soon title="Пациенты" />} />
       <Route path="services" element={<Soon title="Прайс-лист" />} />
