@@ -29,6 +29,7 @@ import {
   formatTime,
   fullName,
   plural,
+  slotStarted,
   todayISO,
 } from '@/utils/format';
 
@@ -206,9 +207,21 @@ export default function AppointmentPage() {
                   Да, начать приём
                 </Button>
                 {!canStart && <p className={styles.muted}>Начать можно в день приёма.</p>}
-                <Button variant="danger" icon={UserX} block onClick={() => setDialog('no-show')}>
+                {/* Неявку сервер принимает только после начала приёма — раньше её не констатировать. */}
+                <Button
+                  variant="danger"
+                  icon={UserX}
+                  block
+                  disabled={!slotStarted(a.slot)}
+                  onClick={() => setDialog('no-show')}
+                >
                   Нет, не пришёл
                 </Button>
+                {!slotStarted(a.slot) && (
+                  <p className={styles.muted}>
+                    Отметить неявку можно после {formatTime(a.slot.start_time)}.
+                  </p>
+                )}
               </Card>
             )}
 

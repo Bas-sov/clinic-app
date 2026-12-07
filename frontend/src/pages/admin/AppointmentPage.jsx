@@ -24,6 +24,7 @@ import {
   fullName,
   plural,
   shortName,
+  slotStarted,
   todayISO,
 } from '@/utils/format';
 
@@ -129,7 +130,8 @@ export default function AppointmentPage() {
 
   const planned = a?.status === 'planned';
   const today = todayISO();
-  const canReschedule = planned && a.slot.work_date >= today;
+  // Перенос сервер принимает только до начала приёма (по часам клиники).
+  const canReschedule = planned && !slotStarted(a.slot);
   const canMark = planned && a.slot.work_date <= today;
 
   async function mark(kind) {

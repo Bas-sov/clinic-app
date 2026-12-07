@@ -58,6 +58,19 @@ export function todayISO() {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
+/**
+ * Наступило ли время приёма по часам клиники. Расписание хранится по московскому времени,
+ * поэтому сравниваем с Москвой, а не с часами устройства (оно может быть в другом поясе).
+ */
+export function slotStarted(slot) {
+  // sv-SE даёт формат 'YYYY-MM-DD HH:MM', который можно сравнивать как строку.
+  const now = new Date().toLocaleString('sv-SE', {
+    timeZone: 'Europe/Moscow',
+    hour12: false,
+  });
+  return `${slot.work_date} ${slot.start_time.slice(0, 5)}` <= now.slice(0, 16);
+}
+
 /** '2026-11' → '2026-12' (shift = 1) или '2026-10' (shift = -1). */
 export function shiftMonth(month, shift) {
   const [y, m] = month.split('-').map(Number);
