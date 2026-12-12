@@ -1,0 +1,18 @@
+# В образ попадает только нужное для сборки: исходники, схема и тестовые данные БД.
+.git
+.gitignore
+.claude
+.vscode
+.idea
+**/.env
+**/.env.*
+!**/.env.example
+**/__pycache__
+**/*.py[cod]
+backend/.venv
+backend/uploads
+backend/tests
+frontend/node_modules
+frontend/dist
+docs
+*.md

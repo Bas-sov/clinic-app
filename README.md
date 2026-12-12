@@ -92,6 +92,24 @@ npm run preview -- --port 5173
 
 Браузеры разрешают устанавливать PWA только с `localhost` или по **HTTPS**: с телефона по локальной сети (`http://192.168…`) кнопки «Установить» не будет. Для проверки на телефоне приложение нужно разместить на хостинге с HTTPS.
 
+## Запуск в Docker
+
+Всё приложение — фронтенд (nginx), API (FastAPI) и PostgreSQL — собирается в один образ. Нужен только Docker; работает в Windows, macOS и Linux на процессорах amd64 и arm64.
+
+```
+docker build -t econom-clinic .
+docker run -d --name econom-clinic -p 8080:80 -v econom-data:/data econom-clinic
+```
+
+Приложение откроется на `http://localhost:8080` (порт слева можно поменять на любой). При первом запуске контейнер сам создаёт базу и загружает `schema.sql` и `seed.sql` — тестовые входы ниже работают сразу.
+
+- **Данные** — база, загруженные PDF и секрет JWT — хранятся в томе `econom-data`: переживают перезапуск и пересоздание контейнера. Начать с чистой базы: `docker rm -f econom-clinic && docker volume rm econom-data`.
+- **Код входа пациента**: `docker logs econom-clinic` → строка `Код входа для …`.
+- **Свой секрет JWT** (по желанию): `-e JWT_SECRET=…` (не короче 32 символов). Без него секрет создаётся один раз и хранится в томе.
+- **Проверка образа**: `python3 docker/test.py` собирает образ и проходит сценарий трёх ролей, перезапуск и смену порта; `python3 docker/test.py --platform linux/arm64` — то же для arm64.
+
+Файлы: `Dockerfile`, `.dockerignore`, `docker/nginx.conf` (фронтенд и прокси `/api/`), `docker/entrypoint.sh` (запуск PostgreSQL → API → nginx), `docker/test.py`.
+
 ## Тестовые входы (после `seed.sql`)
 
 | Роль          | Логин                                                                            | Пароль                               |
