@@ -101,6 +101,13 @@ docker build -t econom-clinic .
 docker run -d --name econom-clinic -p 8080:80 -v econom-data:/data econom-clinic
 ```
 
+Готовый образ из файла (собирать не нужно; `econom-clinic-arm64.tar` — для Mac на Apple M1–M4):
+
+```
+docker load -i econom-clinic-amd64.tar
+docker run -d --name econom-clinic -p 8080:80 -v econom-data:/data econom-clinic:amd64
+```
+
 Приложение откроется на `http://localhost:8080` (порт слева можно поменять на любой). При первом запуске контейнер сам создаёт базу и загружает `schema.sql` и `seed.sql` — тестовые входы ниже работают сразу.
 
 - **Данные** — база, загруженные PDF и секрет JWT — хранятся в томе `econom-data`: переживают перезапуск и пересоздание контейнера. Начать с чистой базы: `docker rm -f econom-clinic && docker volume rm econom-data`.
