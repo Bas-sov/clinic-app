@@ -2,7 +2,9 @@
 # Запуск: docker run -d -p 8080:80 -v econom-data:/data econom-clinic → http://localhost:8080
 
 # ---------- 1. Сборка фронтенда ----------
-FROM node:24-slim AS frontend
+# Собранный фронтенд (HTML/JS/CSS) одинаков для любого процессора, поэтому собираем его
+# в архитектуре машины сборки ($BUILDPLATFORM) — без медленной эмуляции для arm64.
+FROM --platform=$BUILDPLATFORM node:24-slim AS frontend
 WORKDIR /build
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
