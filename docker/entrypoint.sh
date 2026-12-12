@@ -8,8 +8,11 @@ PGDATA="$DATA_DIR/postgres"
 PGBIN="$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)"
 export UPLOAD_DIR="$DATA_DIR/uploads"
 
-mkdir -p "$PGDATA" "$UPLOAD_DIR" /var/run/postgresql
-chown -R postgres:postgres "$PGDATA" /var/run/postgresql
+PGLOG_DIR="$DATA_DIR/logs"
+
+mkdir -p "$PGDATA" "$UPLOAD_DIR" "$PGLOG_DIR" /var/run/postgresql
+# PostgreSQL работает от пользователя postgres: ему нужны права на свои папки и журнал.
+chown -R postgres:postgres "$PGDATA" "$PGLOG_DIR" /var/run/postgresql
 chmod 700 "$PGDATA"
 
 as_postgres() { su postgres -s /bin/bash -c "$*"; }
@@ -33,7 +36,7 @@ if [ ! -s "$PGDATA/PG_VERSION" ]; then
 fi
 
 # База доступна только внутри контейнера (127.0.0.1), наружу порт не открыт.
-as_postgres "$PGBIN/pg_ctl -D '$PGDATA' -l '$DATA_DIR/postgres.log' -w start \
+as_postgres "$PGBIN/pg_ctl -D '$PGDATA' -l '$PGLOG_DIR/postgres.log' -w start \
     -o \"-c listen_addresses=127.0.0.1 -c unix_socket_directories=/var/run/postgresql\"" > /dev/null
 
 if [ "$first_run" = 1 ]; then

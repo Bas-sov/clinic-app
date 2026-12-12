@@ -235,7 +235,8 @@ def main():
         sh("docker", "run", "-d", "--name", name, "--platform", a.platform, "-p", f"{a.port}:80", "-v", f"{volume}:/data", image)
         ok, detail = wait_healthy(name, timeout)
         if not step("Контейнер запустился и прошёл HEALTHCHECK", ok, detail):
-            print(sh("docker", "logs", "--tail", "60", name, check=False).stdout)
+            logs = sh("docker", "logs", "--tail", "60", name, check=False)
+            print(logs.stdout + logs.stderr)  # ошибки контейнера идут в stderr
             return 1
 
         print("\n3. Сценарий трёх ролей", flush=True)
